@@ -50,7 +50,7 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, lang, reviews, isRev
 					<CardMedia
 						component='img'
 						image={allImages[currentImgIdx]}
-						alt={lang === 'ar' ? product.name : product.nameEn}
+						alt={lang === 'ar' ? product.nameAr : product.nameEn}
 						sx={{
 							height: '100%',
 							width: '100%',
@@ -169,7 +169,7 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, lang, reviews, isRev
 					{lang === 'ar' ? product.category_name : product.category_en}
 				</Typography>
 				<Typography variant='h5' component='h4' sx={{ mb: 1, fontWeight: 700 }}>
-					{lang === 'ar' ? product.name : product.nameEn}
+					{lang === 'ar' ? product.nameAr : product.nameEn}
 				</Typography>
 
 				{isReviewSystemActive && avgRating !== null && (
@@ -193,7 +193,7 @@ const ProductCard = ({ product, onAddToCart, onViewDetails, lang, reviews, isRev
 						minHeight: '3em',
 					}}
 				>
-					{lang === 'ar' ? product.description : product.descriptionEn}
+					{lang === 'ar' ? product.descriptionAr : product.descriptionEn}
 				</Typography>
 
 				<Box sx={{ mt: 'auto', pt: 2, borderTop: 1, borderColor: 'grey.100' }}>

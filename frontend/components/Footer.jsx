@@ -53,12 +53,12 @@ const Footer = ({ onAdminClick, lang, storeSettings }) => {
 							<Link href='#collection' underline='none' color='text.secondary' sx={{ fontSize: '0.875rem', '&:hover': { color: 'primary.main' } }}>
 								{lang === 'ar' ? 'المجموعات' : 'Collections'}
 							</Link>
-							<Button
+							{/* <Button
 								onClick={onAdminClick}
 								sx={{ p: 0, justifyContent: 'flex-start', color: 'text.secondary', fontSize: '0.875rem', textTransform: 'none', minWidth: 0, '&:hover': { color: 'primary.main', bgcolor: 'transparent' } }}
 							>
 								{lang === 'ar' ? 'إدارة المتجر' : 'Store Management'}
-							</Button>
+							</Button> */}
 						</Stack>
 					</Grid>
 

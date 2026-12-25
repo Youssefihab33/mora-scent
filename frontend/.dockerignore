@@ -1,0 +1,22 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+build/
+coverage/
+
+# Git & editor metadata
+.git/
+.gitignore
+.vscode/
+.idea/
+*.log
+tmp/
+
+# Env & local secrets
+.env
+.env.*
+!.env.example
+
+# Python / misc
+.venv/
+__pycache__/

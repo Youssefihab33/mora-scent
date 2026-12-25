@@ -372,7 +372,7 @@ const App = () => {
 						) : (
 							<Grid container spacing={4}>
 								{filteredProducts.map((product) => (
-									<Grid item key={product.id} xs={12} sm={6} md={3}>
+									<Grid item key={product.id} xs={12} sm={6} md={3} maxWidth={250}>
 										<ProductCard
 											product={product}
 											lang={lang}
