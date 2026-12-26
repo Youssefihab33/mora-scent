@@ -1,24 +1,37 @@
 from django.contrib import admin
-
-from django.contrib.auth.models import User
 from django.contrib.auth.admin import UserAdmin
 
 from .models import CustomUser
 
-# Register your models here.
+
+@admin.register(CustomUser)
 class CustomerAdmin(UserAdmin):
     model = CustomUser
-    list_display = ('email', 'is_staff', 'is_active')
-    list_filter = ('is_staff', 'is_active')
+    list_display = ("email", "first_name", "last_name",
+                    "is_staff", "is_active")
+    list_filter = ("is_staff", "is_active")
     fieldsets = (
-        
+        ("Credentials", {"fields": ("email", "password")}),
+        ("Personal info", {"fields": (
+            "first_name", "last_name", "phone", "nationality", "profile_picture")}),
+        ("Commerce", {"fields": ("orderCount",
+         "totalSpent", "isBlocked", "notes")}),
         (
-            "Main information",
+            "Permissions",
+            {"fields": ("is_active", "is_staff", "is_superuser",
+                        "groups", "user_permissions")},
+        ),
+        ("Important dates", {"fields": ("last_login", "date_joined")}),
+    )
+    add_fieldsets = (
+        (
+            None,
             {
-                "fields": ['nationality', 'profile_picture'],
+                "classes": ("wide",),
+                "fields": ("email", "password1", "password2", "is_staff", "is_active"),
             },
         ),
-    ) + UserAdmin.fieldsets
-    search_fields = ('username', 'email')
-    ordering = ('username',)
-admin.site.register(CustomUser, CustomerAdmin)
+    )
+    search_fields = ("email", "phone")
+    ordering = ("email",)
+    filter_horizontal = ("groups", "user_permissions")

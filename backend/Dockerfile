@@ -12,6 +12,7 @@ RUN apk update && \
     apk add --no-cache python3 supervisor ca-certificates && \
     python3 -m ensurepip && \
     pip3 install --no-cache-dir -r requirements.txt gunicorn && \
+    which gunicorn && \
     rm -rf /var/cache/apk/* && \
     rm -rf /root/.cache/pip
 

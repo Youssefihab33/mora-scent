@@ -1,6 +1,7 @@
 from django.db import models
 from core.storage import File_Rename, OverwriteStorage
 
+
 class Category(models.Model):
     nameAr = models.CharField(max_length=100)
     nameEn = models.CharField(max_length=100)
@@ -16,16 +17,46 @@ class Country(models.Model):
 
 
 class Product(models.Model):
+    CONCENTRATION_CHOICES = [
+        ("EDP", "Eau de Parfum"),
+        ("EDT", "Eau de Toilette"),
+        ("Extrait", "Extrait de Parfum"),
+        ("Attar", "Attar / Oil"),
+        ("Mist", "Body Mist"),
+    ]
+    GENDER_CHOICES = [
+        ("unisex", "Unisex"),
+        ("men", "Men"),
+        ("women", "Women"),
+    ]
+
     nameAr = models.CharField(max_length=255)
     nameEn = models.CharField(max_length=255)
     category = models.ForeignKey(
-        Category, on_delete=models.CASCADE, related_name='products')
+        Category, on_delete=models.CASCADE, related_name="products")
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    image = models.ImageField(upload_to=File_Rename('products/', 'nameEn'), storage=OverwriteStorage(), blank=True, null=True)
+    image = models.ImageField(
+        upload_to=File_Rename("products/", "nameEn"),
+        storage=OverwriteStorage(),
+        blank=True,
+        null=True,
+    )
     descriptionAr = models.TextField()
     descriptionEn = models.TextField()
     stock = models.IntegerField(default=0)
-    def __str__(self): return self.nameEn
+
+    # New fragrance metadata
+    concentration = models.CharField(
+        max_length=20, choices=CONCENTRATION_CHOICES, default="EDP")
+    gender = models.CharField(
+        max_length=10, choices=GENDER_CHOICES, default="unisex")
+    sizeMl = models.PositiveIntegerField(default=100)
+    topNotes = models.CharField(max_length=255, blank=True, default="")
+    heartNotes = models.CharField(max_length=255, blank=True, default="")
+    baseNotes = models.CharField(max_length=255, blank=True, default="")
+
+    def __str__(self):
+        return self.nameEn
 
 
 class Customer(models.Model):

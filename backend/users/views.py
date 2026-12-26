@@ -1,30 +1,33 @@
+from datetime import datetime
+import os
+from django.contrib.auth import authenticate, get_user_model
 from django.core.mail import EmailMultiAlternatives
+from django.dispatch import receiver
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
-from django.contrib.auth import get_user_model, authenticate
-from django.dispatch import receiver
-from rest_framework import status
-from rest_framework.viewsets import ViewSet, ModelViewSet
-from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from django_rest_passwordreset.signals import reset_password_token_created, post_password_reset  # type: ignore
+from django_rest_passwordreset.signals import post_password_reset, reset_password_token_created  # type: ignore
 from knox.models import AuthToken  # type: ignore
-from datetime import datetime
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser
+from rest_framework.response import Response
+from rest_framework.viewsets import ModelViewSet, ViewSet
+
 from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
-from .models import *
-import os
+
 User = get_user_model()
 
 
-def send_email(subject, template, user, btnLink=""):
+def send_email(subject, template, user, btn_link=""):
+    frontend_url = (os.getenv("FRONTEND_DOMAIN") or "").rstrip("/")
+    display_name = user.get_full_name().strip() or user.email
     context = {
-        'name': user.username,
-        'email': user.email,
-        'year': datetime.now().year,
-        'button_link': btnLink,
-        'link_to_simsy': os.getenv('FRONTEND_DOMAIN'),
-        'admin_email': os.getenv('EMAIL_HOST'),
+        "name": display_name,
+        "email": user.email,
+        "year": datetime.now().year,
+        "button_link": btn_link,
+        "frontend_url": frontend_url,
+        "admin_email": os.getenv("EMAIL_HOST"),
     }
     html_content = render_to_string(template, context)
     plain_message = strip_tags(html_content)
@@ -40,18 +43,24 @@ def send_email(subject, template, user, btnLink=""):
 
 @receiver(reset_password_token_created)
 def password_reset_token_created(reset_password_token, *args, **kwargs):
-    token_url = f'{os.getenv("FRONTEND_DOMAIN")}reset-password/{reset_password_token.key}'
-    send_email("Forgot your Password? - SIMSY",
-               'email/forgot_password.html', reset_password_token.user, token_url)
+    frontend_url = (os.getenv("FRONTEND_DOMAIN") or "").rstrip("/")
+    token_url = f"{frontend_url}/reset-password/{reset_password_token.key}"
+    send_email(
+        "Forgot your Password? - Mora Scent",
+        "email/forgot_password.html",
+        reset_password_token.user,
+        token_url,
+    )
 
 
 @receiver(post_password_reset)
 def password_reset(sender, **kwargs):
-    send_email("Password Changed Successfully - SIMSY",
-               # A DO LATER HERE
-               'email/password_changed.html', kwargs['user'], 'DO LATER')
-
-# Create your views here.
+    send_email(
+        "Password Changed Successfully - Mora Scent",
+        "email/password_changed.html",
+        kwargs["user"],
+        "",
+    )
 
 
 class LoginViewSet(ViewSet):
@@ -59,52 +68,68 @@ class LoginViewSet(ViewSet):
     serializer_class = LoginSerializer
 
     def create(self, request):
-        serializer = self.serializer_class(data=request.data)
-        if serializer.is_valid():
-            username = serializer.validated_data['username']
-            password = serializer.validated_data['password']
-            user = authenticate(request, username=username, password=password)
-            if user:
-                send_email('Login Notification - SIMSY',
-                           'email/login.html', user, 'DO LATER')                # A DO LATER HERE
-                # Create token for the user
-                token = AuthToken.objects.create(user)[1]
-                return Response({'user': self.serializer_class(user).data, 'token': token})
-            else:
-                if not User.objects.filter(username=username).exists():
-                    return Response({'username': ['User with this username does not exist.']}, status=400)
-                else:
-                    return Response({'password': ['Incorrect password.']}, status=400)
-        else:
-            return Response(serializer.errors, status=400)
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data["email"].strip()
+        password = serializer.validated_data["password"]
+        user = authenticate(request, email=email, password=password)
+
+        if not user:
+            if not User.objects.filter(email__iexact=email).exists():
+                return Response(
+                    {"email": ["No account found with this email."]},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            return Response(
+                {"password": ["Incorrect password."]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        _, token = AuthToken.objects.create(user)
+        return Response(
+            {"user": UserSerializer(
+                user, context={"request": request}).data, "token": token},
+            status=status.HTTP_200_OK,
+        )
 
 
 class RegisterViewSet(ViewSet):
-    queryset = User.objects.all()
-    serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
+    serializer_class = RegisterSerializer
 
     def create(self, request, *args, **kwargs):
-        serializer = self.serializer_class(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=201)
-        else:
-            return Response(serializer.errors, status=400)
+        serializer = RegisterSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        _, token = AuthToken.objects.create(user)
+        return Response(
+            {"user": UserSerializer(
+                user, context={"request": request}).data, "token": token},
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class UsersViewSet(ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated]
 
-    @action(detail=False, methods=['get', 'patch', 'put'])
+    def get_permissions(self):
+        if self.action == "current":
+            return [IsAuthenticated()]
+        return [IsAdminUser()]
+
+    @action(detail=False, methods=["get", "patch", "put"])
     def current(self, request):
-        if request.method in ['PATCH', 'PUT']:
-            serializer = UserSerializer(request.user, data=request.data, partial=True)
-            if serializer.is_valid():
-                serializer.save()
-                return Response(serializer.data)
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        serializer = UserSerializer(request.user)
+        if request.method in ["PATCH", "PUT"]:
+            serializer = UserSerializer(
+                request.user,
+                data=request.data,
+                partial=True,
+                context={"request": request},
+            )
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data)
+        serializer = UserSerializer(request.user, context={"request": request})
         return Response(serializer.data)
