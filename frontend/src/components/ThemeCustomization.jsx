@@ -1,17 +1,11 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
-import rtlPlugin from 'stylis-plugin-rtl';
-import { prefixer } from 'stylis';
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
+import rtlPlugin from 'stylis-plugin-rtl';
+import { prefixer } from 'stylis';
 import CssBaseline from '@mui/material/CssBaseline';
 
-/**
- * MUI Theme and RTL configuration.
- * Handles the Gold and Black/Neutral palette and RTL layout for Arabic.
- */
-
-// Create caches for RTL and LTR
 const cacheRtl = createCache({
 	key: 'muirtl',
 	stylisPlugins: [prefixer, rtlPlugin],
@@ -29,47 +23,30 @@ const ThemeCustomization = ({ children, lang }) => {
 			direction: isRtl ? 'rtl' : 'ltr',
 			palette: {
 				primary: {
-					main: '#D4AF37', // Gold
+					main: '#D4AF37',
 					contrastText: '#000000',
 				},
 				secondary: {
-					main: '#1a1a1a', // Black/Dark Neutral
+					main: '#1a1a1a',
+					contrastText: '#ffffff',
 				},
 				background: {
-					default: '#f9f9f9', // Neutral 50
+					default: '#f9f9f9',
 					paper: '#ffffff',
 				},
 				text: {
-					primary: '#171717', // Neutral 900
-					secondary: '#525252', // Neutral 600
+					primary: '#171717',
+					secondary: '#525252',
 				},
 			},
 			typography: {
-				fontFamily: isRtl ? '"Tajawal", "Noto Sans Arabic", sans-serif' : '"Inter", "Roboto", sans-serif',
-				h1: {
-					fontFamily: 'serif',
-					fontWeight: 700,
-				},
-				h2: {
-					fontFamily: 'serif',
-					fontWeight: 700,
-				},
-				h3: {
-					fontFamily: 'serif',
-					fontWeight: 700,
-				},
-				h4: {
-					fontFamily: 'serif',
-					fontWeight: 700,
-				},
-				h5: {
-					fontFamily: 'serif',
-					fontWeight: 700,
-				},
-				h6: {
-					fontFamily: 'serif',
-					fontWeight: 700,
-				},
+				fontFamily: isRtl ? '"Cairo", "Tajawal", sans-serif' : '"Inter", "Roboto", sans-serif',
+				h1: { fontFamily: isRtl ? '"Cairo", "Tajawal", sans-serif' : 'serif', fontWeight: 700 },
+				h2: { fontFamily: isRtl ? '"Cairo", "Tajawal", sans-serif' : 'serif', fontWeight: 700 },
+				h3: { fontFamily: isRtl ? '"Cairo", "Tajawal", sans-serif' : 'serif', fontWeight: 700 },
+				h4: { fontFamily: isRtl ? '"Cairo", "Tajawal", sans-serif' : 'serif', fontWeight: 700 },
+				h5: { fontFamily: isRtl ? '"Cairo", "Tajawal", sans-serif' : 'serif', fontWeight: 700 },
+				h6: { fontFamily: isRtl ? '"Cairo", "Tajawal", sans-serif' : 'serif', fontWeight: 700 },
 				button: {
 					textTransform: 'none',
 					fontWeight: 600,
@@ -79,14 +56,14 @@ const ThemeCustomization = ({ children, lang }) => {
 				MuiButton: {
 					styleOverrides: {
 						root: {
-							borderRadius: 9999, // Round buttons
+							borderRadius: 9999,
 						},
 					},
 				},
 				MuiPaper: {
 					styleOverrides: {
 						root: {
-							boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+							boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06)',
 						},
 					},
 				},

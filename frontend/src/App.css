@@ -1,0 +1,12 @@
+#collection {
+  scroll-margin-top: 88px;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}

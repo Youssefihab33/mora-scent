@@ -6,14 +6,15 @@ dist-ssr
 
 # Django Backend
 .env
+.env.production
 .venv/
 __pycache__/
 media/
 static/
 seed_data.py
 db.sqlite3
-
-certbot/
+.pid
+data/
 
 # Logs
 logs
