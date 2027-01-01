@@ -3,6 +3,7 @@ djangorestframework
 django-cors-headers
 django-rest-knox
 django-rest-passwordreset
+psycopg[binary]>=3.2
 Pillow
 python-dotenv
 google-genai
